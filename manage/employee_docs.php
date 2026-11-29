@@ -38,7 +38,8 @@ if($view_id != -1) {
 		if(in_ajax())
 			$Ajax->popup($_SERVER['PHP_SELF'].'?vw='.$view_id);
 		else {
-			$type = ($row['filetype']) ? $row['filetype'] : 'application/octet-stream';	
+			$ext = strtolower(pathinfo($row['filename'], PATHINFO_EXTENSION)); $safe_types = array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'bmp' => 'image/bmp', 'pdf' => 'application/pdf', 'txt' => 'text/plain', 'csv' => 'text/csv', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xls' => 'application/vnd.ms-excel', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ppt' => 'application/vnd.ms-powerpoint', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'odt' => 'application/vnd.oasis.opendocument.text', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet', 'rtf' => 'application/rtf'); $type = isset($safe_types[$ext]) ? $safe_types[$ext] : 'application/octet-stream';	
+			header('X-Content-Type-Options: nosniff');
 			header('Content-type: '.$type);
 			header('Content-Length: '.$row['filesize']);
 			header('Content-Disposition: inline');
@@ -60,7 +61,8 @@ if($download_id != -1) {
 		if(in_ajax())
 			$Ajax->redirect($_SERVER['PHP_SELF'].'?dl='.$download_id);
 		else {
-			$type = ($row['filetype']) ? $row['filetype'] : 'application/octet-stream';	
+			$ext = strtolower(pathinfo($row['filename'], PATHINFO_EXTENSION)); $safe_types = array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'bmp' => 'image/bmp', 'pdf' => 'application/pdf', 'txt' => 'text/plain', 'csv' => 'text/csv', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xls' => 'application/vnd.ms-excel', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ppt' => 'application/vnd.ms-powerpoint', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'odt' => 'application/vnd.oasis.opendocument.text', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet', 'rtf' => 'application/rtf'); $type = isset($safe_types[$ext]) ? $safe_types[$ext] : 'application/octet-stream';	
+			header('X-Content-Type-Options: nosniff');
 			header('Content-type: '.$type);
 			header('Content-Length: '.$row['filesize']);
 			header('Content-Disposition: attachment; filename='.$row['filename']);
@@ -126,6 +128,10 @@ if($Mode == 'ADD_ITEM' || $Mode == 'UPDATE_ITEM') {
 			display_error(_('The file size is over the maximum allowed.'));
 		else
 			display_error(_('Select attachment file.'));
+		$error = 1;
+	}
+	elseif(!empty($_FILES['filename']['name']) && !in_array(strtolower(pathinfo($_FILES['filename']['name'], PATHINFO_EXTENSION)), array('jpg', 'jpeg', 'png', 'gif', 'bmp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'odt', 'ods', 'rtf'))) {
+		display_error(_('This attachment file type is not allowed.'));
 		$error = 1;
 	}
 	else {
